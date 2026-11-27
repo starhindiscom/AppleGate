@@ -326,6 +326,10 @@ section { padding: 6rem 5%; }
 .form-submit { width: 100%; padding: 1rem; background: var(--green-deep); color: var(--white); border: none; border-radius: 8px; font-family: var(--sans); font-size: 0.85rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; transition: background 0.2s; margin-top: 0.5rem; }
 .form-submit:hover { background: var(--green-mid); }
 .form-success-msg { display: none; text-align: center; padding: 1.5rem; background: #edf7f1; border-radius: 10px; margin-top: 1rem; color: #1e6640; font-weight: 500; font-size: 0.95rem; }
+.form-error-msg { display: none; text-align: center; padding: 1.5rem; background: #fdf1ec; border-radius: 10px; margin-top: 1rem; color: #a4441f; font-weight: 500; font-size: 0.9rem; line-height: 1.7; }
+.form-error-msg a { color: #a4441f; font-weight: 600; }
+.form-submit:disabled { cursor: wait; }
+.hp-field { position: absolute !important; left: -9999px !important; top: auto !important; width: 1px !important; height: 1px !important; opacity: 0 !important; pointer-events: none !important; }
 
 /* ─── FOOTER ─── */
 footer { background: var(--green-deep); padding: 3.5rem 5% 2rem; }

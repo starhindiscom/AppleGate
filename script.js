@@ -49,7 +49,37 @@ function switchTab(name, btn) {
 }
 
 // ─── FORM SUBMIT (FormSubmit -> applegate@outlook.in, CC kmkhaja786@gmail.com)
+// If the endpoint is unreachable or still awaiting activation, fall back to a prefilled
+// mailto: addressed to BOTH inboxes so the enquiry is never lost.
 const FORM_ENDPOINT = 'https://formsubmit.co/ajax/applegate@outlook.in';
+const MAIL_TO = 'applegate@outlook.in';
+const MAIL_CC = 'kmkhaja786@gmail.com';
+
+const FIELD_LABELS = {
+  name: 'Name',
+  phone: 'Phone',
+  email: 'Email',
+  city: 'City / District',
+  interest: 'Interested In',
+  experience: 'Experience',
+  occupation: 'Occupation',
+  coverage: 'Area of Operation',
+  why: 'Why join Apple Gate',
+  message: 'Message'
+};
+
+function buildMailto(payload, subject) {
+  const lines = [];
+  Object.keys(FIELD_LABELS).forEach(key => {
+    const v = (payload[key] || '').trim();
+    if (v) lines.push(FIELD_LABELS[key] + ': ' + v);
+  });
+  const body = lines.join('\n').slice(0, 1500);
+  const to = MAIL_TO + ',' + MAIL_CC;
+  return 'mailto:' + to +
+    '?subject=' + encodeURIComponent(subject) +
+    '&body=' + encodeURIComponent(body + '\n\n— Sent from applegate.in');
+}
 
 function handleSubmit(e, successId, errorId) {
   e.preventDefault();
@@ -74,6 +104,8 @@ function handleSubmit(e, successId, errorId) {
   delete payload._next;
   if (payload.email) payload._replyto = payload.email;
 
+  const subject = payload._subject || 'New submission — Applegate Properties';
+
   fetch(FORM_ENDPOINT, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
@@ -90,12 +122,16 @@ function handleSubmit(e, successId, errorId) {
     })
     .catch(err => {
       console.error('FormSubmit error:', err);
+      // Fallback: hand the enquiry to the visitor's mail app, addressed to both inboxes.
+      const mailto = buildMailto(payload, subject);
       if (errorEl) {
+        errorEl.innerHTML = '⚠️ We couldn\'t send this automatically just now, so we\'ve prepared the message for you — ' +
+          '<a href="' + mailto + '">tap here to send it</a> (it opens your email app, addressed to ' +
+          'applegate@outlook.in and kmkhaja786@gmail.com). Just press send.';
         errorEl.style.display = 'block';
-        if (err && err.message && /activat/i.test(err.message)) {
-          errorEl.innerHTML = '⚠️ This form is awaiting activation. Please email us directly at <a href="mailto:applegate@outlook.in?cc=kmkhaja786@gmail.com">applegate@outlook.in</a>.';
-        }
+        errorEl.dataset.mailto = mailto;
       }
+      window.location.href = mailto;
     })
     .finally(() => {
       if (submitBtn) {
